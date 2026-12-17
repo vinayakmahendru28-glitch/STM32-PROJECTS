@@ -21,6 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
 #include <string.h>
 /* USER CODE END Includes */
 
@@ -43,7 +44,8 @@
 UART_HandleTypeDef huart1;
 
 /* USER CODE BEGIN PV */
-uint8_t rxData;
+uint8_t rxData[5];
+char message[50];
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -98,21 +100,34 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+	  uint8_t rxData[5];
+	  char message[50];
+
 	  while (1)
 	  {
-	      HAL_UART_Receive(&huart1, &rxData, 1, HAL_MAX_DELAY);
+	      HAL_UART_Transmit(&huart1,              //STM sends a question
+	          (uint8_t*)"Enter birth year: ",
+	          18, HAL_MAX_DELAY);
 
-	      if (rxData == '1')
-	      {
-	          char message[] = "Hi!\r\n";
+	      HAL_UART_Receive(&huart1,               // STM recieves the input
+	          rxData, 4, HAL_MAX_DELAY);
 
-	          HAL_UART_Transmit(&huart1,
-	                            (uint8_t*)message,
-	                            strlen(message),
-	                            HAL_MAX_DELAY);
-	      }
+	      rxData[4] = '\0';
+
+	      sprintf(message, "Your birth year is %s\r\n", rxData);
+/*- message = destination where the final sentence is stored.
+- "Your birth year is %s" = sentence template.
+- %s = placeholder for a string.
+- rxData = the received birth year.
+- \r\n = moves the terminal to a new line.*/
+
+	      HAL_UART_Transmit(&huart1,
+	          (uint8_t*)message,
+	          strlen(message), HAL_MAX_DELAY);   // send the response
+
+	      HAL_Delay(1000);
 	  }
-    /* USER CODE BEGIN 3 */
+	/* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
 }
